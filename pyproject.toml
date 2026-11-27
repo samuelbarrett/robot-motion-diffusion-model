@@ -1,0 +1,63 @@
+[project]
+name = "robot-motion-diffusion-model"
+version = "0.1.0"
+description = "MDM fork for robot motion; HPC environment for Python 3.10.14"
+requires-python = "==3.10.14"
+dependencies = [
+    "torch==1.13.1+cu117",
+    "torchvision==0.14.1+cu117",
+    "numpy>=1.23.5,<1.24",
+    "scipy>=1.9.3,<1.10",
+    "matplotlib>=3.5,<3.6",
+    "pillow>=9.2,<10",
+    "moviepy>=1.0.3,<2",
+    "imageio==2.22.2",
+    "imageio-ffmpeg>=0.4.9",
+    "blobfile",
+    "tqdm",
+    "pyyaml",
+    "joblib",
+    "setuptools<81",
+    "wandb==0.15.12",
+    "smplx==0.1.28",
+    "spacy==3.3.1",
+    "chumpy==0.70",
+    "clip @ git+https://github.com/openai/CLIP.git@d05afc436d78f1c48dc0dbf8e5980a9d471f35f6",
+    "pandas>=2.3.3",
+]
+
+[dependency-groups]
+eval = [
+    "pandas",
+    "scikit-learn",
+]
+visualize = [
+    "h5py",
+    "trimesh",
+]
+tools = [
+    "gdown",
+]
+deploy = [
+    "cog",
+]
+bert = [
+    "transformers",
+]
+
+[tool.uv]
+package = false
+python-preference = "only-system" # use the cluster's Lmod Python
+python-downloads = "never"
+link-mode = "copy" # install from NFS-safe copies, not hardlinks
+
+[tool.uv.sources]
+torch = { index = "pytorch" }
+torchvision = { index = "pytorch" }
+chumpy = { path = "wheelhouse/chumpy-0.70-py3-none-any.whl" }
+
+[[tool.uv.index]]
+name = "pytorch"
+url = "https://download.pytorch.org/whl/cu117"
+explicit = true
+

@@ -1,3 +1,7 @@
+# Fork of MDM
+
+See CHANGES.md for details.
+
 # MDM: Human Motion Diffusion Model
 
 
