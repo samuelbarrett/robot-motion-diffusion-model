@@ -20,12 +20,6 @@ class SotaBABELUtility(cmd.Cmd):
     intro = "Hello. Type help or ? to list available commands.\n"
     prompt = "(SotaBABELUtility) "
 
-    def do_subdataset_prevalence_chart(self, arg):
-        """
-        count the number of sequences in each subdataset source of AMASS and output a chart to a file.
-        """
-        pass
-    
     def do_babel_filter(self, arg):
         """
         Filter BABEL data based on a list of permitted action categories and save to a JSON file.
@@ -33,9 +27,10 @@ class SotaBABELUtility(cmd.Cmd):
         """
         with open(path.join(SOTA_BABEL_FOLDER, "filtered_action_categories.json"), "r", encoding="utf-8") as f:
             action_categories = json.load(f)
-            babel_files: dict = SotaBABELUtility.load_babel_files()
+            babel_files: dict = SotaBABELUtility.load_files(BABEL_FOLDER, BABEL_FILES)
             for set_key, set_values in babel_files.items():
                 for sid, sequence in list(set_values.items()):
+                    # filter out sequences with invalid action categories, and remove invalid segments from sequences
                     if not SotaBABELUtility.check_and_filter_sequence(sequence, action_categories):
                         del set_values[sid]
                 if set_values:
@@ -54,15 +49,13 @@ class SotaBABELUtility(cmd.Cmd):
         frame_ann = sequence.get("frame_ann")
         if not frame_ann:
             # no segment-level labels, sequence-level labels only
-            act_cats = SotaBABELUtility.get_sequence_action_categories(sequence)
+            act_cats = SotaBABELUtility.get_action_categories_by_annotation(sequence, "seq_ann")
             return SotaBABELUtility.validate_action_categories(allowed_action_categories, act_cats)
         else:
             # include only the valid segments of the sequence
             kept_labels = []
             for label in frame_ann.get("labels") or []:
-                act_cats = label.get("act_cat") or []
-                if isinstance(act_cats, str):
-                    act_cats = [act_cats]
+                act_cats = SotaBABELUtility.get_label_action_categories(label)
                 if SotaBABELUtility.validate_action_categories(allowed_action_categories, act_cats):
                     kept_labels.append(label)
             frame_ann["labels"] = kept_labels
@@ -82,10 +75,10 @@ class SotaBABELUtility(cmd.Cmd):
 
     def do_action_categories(self, arg):
         """
-        Output action categories in BABEL to a JSON file.
+        Output action categories in BABEL annotations to a JSON file.
         """
-        babel_files = SotaBABELUtility.load_babel_files()
-        action_categories = SotaBABELUtility.get_sequence_label_categories(babel_files.values())
+        babel_files = SotaBABELUtility.load_files(BABEL_FOLDER, BABEL_FILES)
+        action_categories = SotaBABELUtility.get_all_action_categories(babel_files.values())
         print("Action categories and counts:\n", action_categories)
         total = 0
         for act_cat, count in action_categories.items():
@@ -94,38 +87,48 @@ class SotaBABELUtility(cmd.Cmd):
         print("Total action categories assigned:", total)
         with open(path.join(SOTA_BABEL_FOLDER, "babel_action_categories.json"), "w", encoding="utf-8") as f:
             json.dump(action_categories, f, indent=4)
+
+    @staticmethod
+    def get_all_action_categories(files: list) -> dict:
+        """
+        Retrieve the action categories and their counts from the provided BABEL dataset files.
+        """
+        labels = {}
+        for file in files:
+            for sequence in file.values():
+                act_cats = SotaBABELUtility.get_action_categories_by_annotation(sequence, "seq_ann")
+                act_cats += SotaBABELUtility.get_action_categories_by_annotation(sequence, "frame_ann")
+                for act_cat in act_cats:
+                    labels[act_cat] = labels.get(act_cat, 0) + 1
+        return labels
             
     @staticmethod
-    def get_sequence_action_categories(sequence: dict) -> list:
+    def get_action_categories_by_annotation(obj: dict, annotation_key: str) -> list:
         """
-        Return a flat list of the action categories (``act_cat``) used at the sequence level.
+        Return a flat list of the action categories used in the given object.
+        annotation_key: the key for the sub-object to search in (either seq_ann or frame_ann).
         """
-        seq_ann = sequence.get("seq_ann") or {}
+        ann = obj.get(annotation_key) or {}
         action_categories = []
-        for label in seq_ann.get("labels") or []:
-            act_cats = label.get("act_cat") or []
-            if isinstance(act_cats, str):
-                act_cats = [act_cats]
-            action_categories.extend(act_cats)
+        for label in ann.get("labels") or []:
+            action_categories.extend(SotaBABELUtility.get_label_action_categories(label))
         return action_categories
 
     @staticmethod
-    def get_sequence_label_categories(files: list) -> dict:
-            """
-            Count the action categories (``act_cat``) used at the sequence level.
-            """
-            labels = {}
-            for file in files:
-                for sequence in file.values():
-                    for act_cat in SotaBABELUtility.get_sequence_action_categories(sequence):
-                        labels[act_cat] = labels.get(act_cat, 0) + 1
-            return labels
+    def get_label_action_categories(label: dict) -> list:
+        """
+        Return the action categories of a single annotation label as a list.
+        """
+        act_cats = label.get("act_cat") or []
+        if isinstance(act_cats, str):
+            act_cats = [act_cats]
+        return act_cats
     
     @staticmethod
-    def load_babel_files() -> dict:
+    def load_files(folder: str, files: list) -> dict:
         babel = {}
-        for file in BABEL_FILES:
-            babel[file] = json.load(open(path.join(BABEL_FOLDER, file+".json")))
+        for file in files:
+            babel[file] = json.load(open(path.join(folder, file+".json")))
         return babel
             
     def do_exit(self, arg):
