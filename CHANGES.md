@@ -5,8 +5,8 @@ This file documents changes made to train a modified MDM to generate retargeted 
 
 ## environment config
 Switched from `conda` to `uv` to match HPC cluster requirements.
-Dependencies are stated in `pyproject.toml` and pinned in `uv.lock`
-install `uv` on your system and then run `uv sync --locked`
+Dependencies are stated in `pyproject.toml` and pinned in `uv.lock`.
+install `uv` on your system and then run `uv sync --locked` in the repo root.
 
 Changed files:
 - pyproject.toml
@@ -18,7 +18,9 @@ Ignore previous conda files:
 
 ## BABEL / AMASS dataset
 
-I filtered AMASS to motions that are relevant for a tabletop robot, i.e., take a subset of the 211 sequence-level action categories represented by AMASS mocap data and labelled by BABEL.
+I filtered AMASS to motions that are relevant for a tabletop robot, based on their action category labels assigned by the BABEL dataset. I additionally filtered motion segments that are too short (<1s) or too long (>9.8s) to match MDM's original limits of 196 frames per segment (MDM samples at 20fps = 9.8s max).
+
+Provided python file documents and performs the dataset filtering, see `prepare/amass/babel_filter.py`.
 
 Changed files:
 - prepare/amass/babel_filter.py
