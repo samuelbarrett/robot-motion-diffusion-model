@@ -190,7 +190,7 @@
         <child link="head_roll_link" />
         <origin xyz="0 0 0" rpy="0 0 0" />
         <axis xyz="0 1 0" />
-        <limit lower="-1.495996502" upper="1.495996502" effort="100" velocity="100" />
+        <limit lower="-0.3962818" upper="0.3962818" effort="100" velocity="100" />
     </joint>
     
     <joint name="head_roll_pitch_joint" type="revolute">
@@ -198,7 +198,7 @@
         <child link="head_pitch_link" />
         <origin xyz="0 0 0" rpy="0 0 0" />
         <axis xyz="1 0 0" />
-        <limit lower="-2.617993878" upper="2.617993878" effort="100" velocity="100" />
+        <limit lower="-0.3219178" upper="0.1457925" effort="100" velocity="100" />
     </joint>
 
     <joint name="head_pitch_head_joint" type="fixed">
@@ -248,7 +248,7 @@
         <parent link="body_link" />
         <child link="left_shoulder_link" />
         <origin xyz=".039 0 .1415" rpy="0 0 0" />
-        <axis xyz="1 0 0" />
+        <axis xyz="-1 0 0" />
         <limit lower="-2.617993878" upper="1.745329252" effort="100" velocity="100" />
     </joint>
 
