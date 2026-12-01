@@ -16,12 +16,21 @@ Ignore previous conda files:
 - environment.yml
 - cog.yml
 
-## BABEL / AMASS dataset
+## BABEL + AMASS dataset filtering
 
 I filtered AMASS to motions that are relevant for a tabletop robot, based on their action category labels assigned by the BABEL dataset. I additionally filtered motion segments that are too short (<1s) or too long (>9.8s) to match MDM's original limits of 196 frames per segment (MDM samples at 20fps = 9.8s max).
 
 Provided python file documents and performs the dataset filtering, see `prepare/amass/babel_filter.py`.
 
 Changed files:
-- prepare/amass/babel_filter.py
+- `prepare/amass/babel_filter.py`
+
+## Sota motion retargeting
+
+I retargeted the selected subset of BABEL-annotated AMASS motion capture clips using an existing Sota kinematics solver.
+
+Changed files:
+- `utils/sota_kinematics.py`: implement existing sota kinematics solver
+- `utils/smpl_fk.py`: human forward kinematics for AMASS mocap data
+- `prepare/sota_babel/retarget_sota.py`: retargeting BABEL AMASS mocap data to Sota's body model
 
